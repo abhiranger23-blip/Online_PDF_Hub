@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ONLINE PDF HUB | Create & Convert Documents</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- html2pdf.js for converting HTML to PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- pdf-lib for merging PDFs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+    <!-- mammoth.js for docx to html -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <!-- pdf.js for pdf to word -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="logo">
+                <i class="fa-solid fa-file-pdf"></i>
+                <h1>ONLINE PDF HUB</h1>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="create">Create PDF</button>
+                <button class="tab-btn" data-tab="merge">Merge PDFs</button>
+                <button class="tab-btn" data-tab="word2pdf">Word to PDF</button>
+                <button class="tab-btn" data-tab="pdf2word">PDF to Word</button>
+                <button class="tab-btn" data-tab="imageresizer">Image Resizer</button>
+            </div>
+
+            <div class="header-actions" id="createActions">
+                <button id="clearBtn" class="btn btn-secondary"><i class="fa-solid fa-trash"></i> Clear</button>
+                <button id="downloadPdfBtn" class="btn btn-primary"><i class="fa-solid fa-download"></i> Download PDF</button>
+            </div>
+            <div class="header-actions" id="mergeActions" style="display: none;">
+                <button id="clearMergeBtn" class="btn btn-secondary"><i class="fa-solid fa-trash"></i> Clear Files</button>
+                <button id="executeMergeBtn" class="btn btn-primary" disabled><i class="fa-solid fa-object-group"></i> Merge & Download</button>
+            </div>
+            <div class="header-actions" id="word2pdfActions" style="display: none;">
+                <button id="clearWordBtn" class="btn btn-secondary"><i class="fa-solid fa-trash"></i> Clear File</button>
+                <button id="convertWordToPdfBtn" class="btn btn-primary" disabled><i class="fa-solid fa-file-pdf"></i> Convert to PDF</button>
+            </div>
+            <div class="header-actions" id="pdf2wordActions" style="display: none;">
+                <button id="clearPdfBtn" class="btn btn-secondary"><i class="fa-solid fa-trash"></i> Clear File</button>
+                <button id="convertPdfToWordBtn" class="btn btn-primary" disabled><i class="fa-solid fa-file-word"></i> Convert to Word</button>
+            </div>
+            <div class="header-actions" id="imageresizerActions" style="display: none;">
+                <button id="clearImageBtn" class="btn btn-secondary"><i class="fa-solid fa-trash"></i> Clear Image</button>
+                <button id="downloadResizedBtn" class="btn btn-primary" disabled><i class="fa-solid fa-download"></i> Download Image</button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Create PDF Tab -->
+            <div class="tab-pane active" id="tab-create">
+                <div class="toolbar">
+                <div class="toolbar-group">
+                    <button class="tool-btn" data-command="bold" title="Bold"><i class="fa-solid fa-bold"></i></button>
+                    <button class="tool-btn" data-command="italic" title="Italic"><i class="fa-solid fa-italic"></i></button>
+                    <button class="tool-btn" data-command="underline" title="Underline"><i class="fa-solid fa-underline"></i></button>
+                    <button class="tool-btn" data-command="strikeThrough" title="Strikethrough"><i class="fa-solid fa-strikethrough"></i></button>
+                </div>
+                <div class="toolbar-divider"></div>
+                <div class="toolbar-group">
+                    <button class="tool-btn" data-command="justifyLeft" title="Align Left"><i class="fa-solid fa-align-left"></i></button>
+                    <button class="tool-btn" data-command="justifyCenter" title="Align Center"><i class="fa-solid fa-align-center"></i></button>
+                    <button class="tool-btn" data-command="justifyRight" title="Align Right"><i class="fa-solid fa-align-right"></i></button>
+                    <button class="tool-btn" data-command="justifyFull" title="Justify"><i class="fa-solid fa-align-justify"></i></button>
+                </div>
+                <div class="toolbar-divider"></div>
+                <div class="toolbar-group">
+                    <button class="tool-btn" data-command="insertUnorderedList" title="Bullet List"><i class="fa-solid fa-list-ul"></i></button>
+                    <button class="tool-btn" data-command="insertOrderedList" title="Numbered List"><i class="fa-solid fa-list-ol"></i></button>
+                </div>
+                <div class="toolbar-divider"></div>
+                <div class="toolbar-group">
+                    <select id="formatBlock" class="tool-select" title="Format">
+                        <option value="P">Paragraph</option>
+                        <option value="H1">Heading 1</option>
+                        <option value="H2">Heading 2</option>
+                        <option value="H3">Heading 3</option>
+                        <option value="BLOCKQUOTE">Quote</option>
+                    </select>
+                    <input type="color" id="foreColor" class="color-picker" title="Text Color">
+                </div>
+                <div class="toolbar-divider"></div>
+                <div class="toolbar-group">
+                    <button class="tool-btn" id="insertImageBtn" title="Insert Image"><i class="fa-solid fa-image"></i></button>
+                    <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                </div>
+            </div>
+
+            <div class="editor-container">
+                <div class="document-page" id="document-content">
+                    <div class="document-editor" contenteditable="true" id="editor">
+                        <h1>Welcome to PDF Maker</h1>
+                        <p>This is a simple and beautiful tool to create PDF documents directly from your browser.</p>
+                        <br>
+                        <p><strong>Features:</strong></p>
+                        <ul>
+                            <li>Rich text editing tools</li>
+                            <li>Instant high-quality PDF generation</li>
+                            <li>Beautiful modern dark mode UI</li>
+                            <li>No server-side processing required (100% private)</li>
+                        </ul>
+                        <br>
+                        <p>Start typing here to create your document...</p>
+                    </div>
+                </div>
+            </div>
+            </div> <!-- End Create Tab -->
+
+            <!-- Merge PDFs Tab -->
+            <div class="tab-pane" id="tab-merge">
+                <div class="merge-container">
+                    <div class="upload-zone" id="uploadZone">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <h2>Upload PDF files to merge</h2>
+                        <p>Drag and drop files here or click to browse</p>
+                        <input type="file" id="pdfFileInput" multiple accept="application/pdf" style="display: none;">
+                        <button class="btn btn-secondary" onclick="document.getElementById('pdfFileInput').click()">Browse Files</button>
+                    </div>
+                    
+                    <div class="file-list-container">
+                        <h3>Selected Files (<span id="fileCount">0</span>)</h3>
+                        <ul class="file-list" id="fileList">
+                            <!-- File items will go here -->
+                        </ul>
+                    </div>
+                </div>
+            </div> <!-- End Merge Tab -->
+
+            <!-- Word to PDF Tab -->
+            <div class="tab-pane" id="tab-word2pdf">
+                <div class="merge-container">
+                    <div class="upload-zone" id="wordUploadZone">
+                        <i class="fa-solid fa-file-word"></i>
+                        <h2>Upload Word Document (.docx)</h2>
+                        <p>Select a Word file to convert into a PDF</p>
+                        <input type="file" id="wordFileInput" accept=".docx" style="display: none;">
+                        <button class="btn btn-secondary" onclick="document.getElementById('wordFileInput').click()">Browse Files</button>
+                    </div>
+                    
+                    <div class="file-list-container" id="wordFileContainer" style="display: none;">
+                        <h3>Selected File</h3>
+                        <ul class="file-list">
+                            <li class="file-item" id="wordFileItem">
+                                <!-- File info injected via JS -->
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Hidden container to render docx to html -->
+                    <div id="wordRenderContainer" style="display: none; background: white; padding: 20mm; color: black; width: 210mm;"></div>
+                </div>
+            </div> <!-- End Word to PDF Tab -->
+
+            <!-- PDF to Word Tab -->
+            <div class="tab-pane" id="tab-pdf2word">
+                <div class="merge-container">
+                    <div class="upload-zone" id="pdfUploadZone">
+                        <i class="fa-solid fa-file-pdf"></i>
+                        <h2>Upload PDF Document (.pdf)</h2>
+                        <p>Select a PDF to extract text to Word (.doc)</p>
+                        <input type="file" id="pdfToWordInput" accept="application/pdf" style="display: none;">
+                        <button class="btn btn-secondary" onclick="document.getElementById('pdfToWordInput').click()">Browse Files</button>
+                    </div>
+                    
+                    <div class="file-list-container" id="pdfFileContainer" style="display: none;">
+                        <h3>Selected File</h3>
+                        <ul class="file-list">
+                            <li class="file-item" id="pdfFileItem">
+                                <!-- File info injected via JS -->
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div> <!-- End PDF to Word Tab -->
+
+            <!-- Image Resizer Tab -->
+            <div class="tab-pane" id="tab-imageresizer">
+                <div class="merge-container">
+                    <div class="upload-zone" id="imageUploadZone">
+                        <i class="fa-solid fa-image"></i>
+                        <h2>Upload Image to Resize</h2>
+                        <p>Select an image (JPEG, PNG, WEBP)</p>
+                        <input type="file" id="imageResizeInput" accept="image/*" style="display: none;">
+                        <button class="btn btn-secondary" onclick="document.getElementById('imageResizeInput').click()">Browse Files</button>
+                    </div>
+                    
+                    <div class="file-list-container" id="imageResizeSettings" style="display: none;">
+                        <h3>Resize Settings</h3>
+                        <div class="resize-controls" style="display: flex; gap: 1rem; align-items: center; margin-top: 1rem; flex-wrap: wrap;">
+                            <div>
+                                <label style="display:block; margin-bottom: 0.5rem; color: var(--text-secondary);">Width (px)</label>
+                                <input type="number" id="resizeWidth" class="tool-select" style="width: 100px;">
+                            </div>
+                            <div style="color: var(--primary-color); margin-top: 1.5rem; cursor: pointer;" id="aspectRatioToggle" title="Toggle Aspect Ratio">
+                                <i class="fa-solid fa-link" id="aspectRatioIcon"></i>
+                            </div>
+                            <div>
+                                <label style="display:block; margin-bottom: 0.5rem; color: var(--text-secondary);">Height (px)</label>
+                                <input type="number" id="resizeHeight" class="tool-select" style="width: 100px;">
+                            </div>
+                            <div style="margin-top: 1.5rem;">
+                                <button id="applyResizeBtn" class="btn btn-primary">Apply</button>
+                            </div>
+                        </div>
+                        <div style="margin-top: 2rem;">
+                            <h4 style="color: var(--text-secondary); margin-bottom: 0.5rem;">Preview (<span id="previewSizeText"></span>)</h4>
+                            <div style="background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 8px; padding: 1rem; text-align: center; overflow: auto; max-height: 400px; display: flex; justify-content: center; align-items: center;">
+                                <img id="resizePreview" style="max-width: 100%; height: auto; border-radius: 4px;" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div> <!-- End Image Resizer Tab -->
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
